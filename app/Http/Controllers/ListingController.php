@@ -81,20 +81,20 @@ class ListingController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'make'           => ['required', 'string', 'max:255'],
-            'model'          => ['required', 'string', 'max:255'],
-            'year'           => ['required', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
-            'price'          => ['required', 'numeric', 'min:0'],
-            'fuel_type'      => ['required', 'in:benzīns,dīzelis,elektro,hibrīds'],
-            'mileage'        => ['required', 'integer', 'min:0'],
-            'vehicle_type'   => ['nullable', 'in:auto,motocikls'],
-            'engine_volume'  => ['nullable', 'numeric', 'min:0'],
-            'vin'            => ['nullable', 'string', 'max:17'],
-            'car_number'     => ['nullable', 'string', 'max:20'],
-            'phone'          => ['nullable', 'string', 'max:30'],
-            'description'    => ['nullable', 'string'],
-            'images'         => ['nullable', 'array', 'max:6'],
-            'images.*'       => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'make' => ['required', 'string', 'max:255'],
+            'model' => ['required', 'string', 'max:255'],
+            'year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
+            'price' => ['required', 'numeric', 'min:0'],
+            'fuel_type' => ['required', 'in:benzīns,dīzelis,elektro,hibrīds'],
+            'mileage' => ['required', 'integer', 'min:0'],
+            'vehicle_type' => ['nullable', 'in:auto,motocikls'],
+            'engine_volume' => ['nullable', 'numeric', 'min:0'],
+            'vin' => ['nullable', 'string', 'max:17'],
+            'car_number' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'description' => ['nullable', 'string'],
+            'images' => ['nullable', 'array', 'max:6'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
         $listing = auth()->user()->listings()->create(Arr::except($data, ['images']));
@@ -104,6 +104,8 @@ class ListingController extends Controller
                 'image_path' => $image->store('listings', 'public'),
             ]);
         }
+
+        $listing->notifyMatchingAlerts();
 
         return redirect()->route('my-listings');
     }
@@ -120,18 +122,18 @@ class ListingController extends Controller
         abort_unless($listing->user_id === auth()->id(), 403);
 
         $data = $request->validate([
-            'make'           => ['required', 'string', 'max:255'],
-            'model'          => ['required', 'string', 'max:255'],
-            'year'           => ['required', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
-            'price'          => ['required', 'numeric', 'min:0'],
-            'fuel_type'      => ['required', 'in:benzīns,dīzelis,elektro,hibrīds'],
-            'mileage'        => ['required', 'integer', 'min:0'],
-            'vehicle_type'   => ['nullable', 'in:auto,motocikls'],
-            'engine_volume'  => ['nullable', 'numeric', 'min:0'],
-            'vin'            => ['nullable', 'string', 'max:17'],
-            'car_number'     => ['nullable', 'string', 'max:20'],
-            'phone'          => ['nullable', 'string', 'max:30'],
-            'description'    => ['nullable', 'string'],
+            'make' => ['required', 'string', 'max:255'],
+            'model' => ['required', 'string', 'max:255'],
+            'year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
+            'price' => ['required', 'numeric', 'min:0'],
+            'fuel_type' => ['required', 'in:benzīns,dīzelis,elektro,hibrīds'],
+            'mileage' => ['required', 'integer', 'min:0'],
+            'vehicle_type' => ['nullable', 'in:auto,motocikls'],
+            'engine_volume' => ['nullable', 'numeric', 'min:0'],
+            'vin' => ['nullable', 'string', 'max:17'],
+            'car_number' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'description' => ['nullable', 'string'],
         ]);
 
         $listing->update($data);

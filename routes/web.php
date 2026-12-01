@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\NotificationInboxController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::post('/listings/{listing}/save', [ListingController::class, 'save'])->name('listings.save');
     Route::delete('/listings/{listing}/unsave', [ListingController::class, 'unsave'])->name('listings.unsave');
+    Route::post('/notifications/read-all', [NotificationInboxController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notifications/{id}/open', [NotificationInboxController::class, 'open'])->name('notifications.open');
 });
 
 Route::get('/listings/{listing}/similar', [ListingController::class, 'similar'])->name('listings.similar');

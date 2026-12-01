@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\NewListingMatchesAlert;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -46,6 +47,22 @@ class Listing extends Model
             ->where('model', $this->model)
             ->whereBetween('year', [$this->year - 2, $this->year + 2])
             ->where('id', '!=', $this->id);
+    }
+
+    public function notifyMatchingAlerts(): void
+    {
+        try {
+            $alerts = CarAlert::with('user')->get()
+                ->filter(fn (CarAlert $alert) => $alert->matches($this))
+                ->reject(fn (CarAlert $alert) => $alert->user_id === $this->user_id)
+                ->unique('user_id');
+
+            foreach ($alerts as $alert) {
+                $alert->user->notify(new NewListingMatchesAlert($this));
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function user(): BelongsTo
