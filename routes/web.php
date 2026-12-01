@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CarAlertController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\NotificationInboxController;
 use App\Http\Controllers\ProfileController;
@@ -26,6 +27,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/listings/{listing}/unsave', [ListingController::class, 'unsave'])->name('listings.unsave');
     Route::post('/notifications/read-all', [NotificationInboxController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/notifications/{id}/open', [NotificationInboxController::class, 'open'])->name('notifications.open');
+    Route::post('/alerts', [CarAlertController::class, 'store'])->name('alerts.store');
+    Route::delete('/alerts/{alert}', [CarAlertController::class, 'destroy'])->name('alerts.destroy');
 });
 
 Route::get('/listings/{listing}/similar', [ListingController::class, 'similar'])->name('listings.similar');
