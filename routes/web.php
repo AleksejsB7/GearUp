@@ -25,6 +25,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/listings/{listing}/unsave', [ListingController::class, 'unsave'])->name('listings.unsave');
 });
 
+Route::get('/listings/{listing}/similar', [ListingController::class, 'similar'])->name('listings.similar');
+
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
 
 Route::get('/profile/{user}', [ProfileController::class, 'show'])->name('profile.show');

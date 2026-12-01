@@ -33,8 +33,18 @@ class ListingController extends Controller
     {
         $isSaved = auth()->check()
             && $listing->savedByUsers()->whereKey(auth()->id())->exists();
+        $hasSimilarListings = $listing->similarListings()->exists();
 
-        return view('listings.show', compact('listing', 'isSaved'));
+        return view('listings.show', compact('listing', 'isSaved', 'hasSimilarListings'));
+    }
+
+    public function similar(Listing $listing)
+    {
+        $similarListings = $listing->similarListings()
+            ->with(['images' => fn ($q) => $q->orderBy('id')])
+            ->paginate(12);
+
+        return view('listings.similar', compact('listing', 'similarListings'));
     }
 
     public function save(Listing $listing)

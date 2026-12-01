@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,15 @@ class Listing extends Model
             'mileage' => 'integer',
             'engine_volume' => 'decimal:1',
         ];
+    }
+
+    public function similarListings(): Builder
+    {
+        return self::query()
+            ->where('make', $this->make)
+            ->where('model', $this->model)
+            ->whereBetween('year', [$this->year - 2, $this->year + 2])
+            ->where('id', '!=', $this->id);
     }
 
     public function user(): BelongsTo

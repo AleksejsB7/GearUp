@@ -26,6 +26,12 @@
             </form>
         @endauth
 
+        @if ($hasSimilarListings)
+            <a href="{{ route('listings.similar', $listing) }}" class="mt-4 inline-flex px-5 py-2 text-sm rounded bg-gray-900 text-white hover:bg-gray-700">
+                Skatīt līdzīgus sludinājumus
+            </a>
+        @endif
+
         <div class="mt-6">
             @if ($listing->images->isNotEmpty())
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
