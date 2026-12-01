@@ -54,6 +54,11 @@ class User extends Authenticatable
         return $this->hasMany(Listing::class);
     }
 
+    public function carAlerts(): HasMany
+    {
+        return $this->hasMany(CarAlert::class);
+    }
+
     public function savedListings(): BelongsToMany
     {
         return $this->belongsToMany(Listing::class, 'saved_listings');
