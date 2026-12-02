@@ -64,6 +64,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Listing::class, 'saved_listings');
     }
 
+    public function markAllNotificationsAsRead(): void
+    {
+        $this->unreadNotifications->markAsRead();
+    }
+
     public function sentMessages(): HasMany
     {
         return $this->hasMany(Message::class, 'sender_id');

@@ -40,6 +40,22 @@ class Listing extends Model
         ];
     }
 
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['vehicle_type'] ?? null, fn ($q, $vt) => $q->where('vehicle_type', $vt))
+            ->when($filters['make'] ?? null, fn ($q, $make) => $q->where('make', 'like', "%{$make}%"))
+            ->when($filters['year_from'] ?? null, fn ($q, $year) => $q->where('year', '>=', $year))
+            ->when($filters['year_to'] ?? null, fn ($q, $year) => $q->where('year', '<=', $year))
+            ->when($filters['fuel_type'] ?? null, fn ($q, $ft) => $q->where('fuel_type', $ft))
+            ->when($filters['price_from'] ?? null, fn ($q, $price) => $q->where('price', '>=', $price))
+            ->when($filters['price_to'] ?? null, fn ($q, $price) => $q->where('price', '<=', $price))
+            ->when($filters['mileage_from'] ?? null, fn ($q, $km) => $q->where('mileage', '>=', $km))
+            ->when($filters['mileage_to'] ?? null, fn ($q, $km) => $q->where('mileage', '<=', $km))
+            ->when($filters['engine_from'] ?? null, fn ($q, $vol) => $q->where('engine_volume', '>=', $vol))
+            ->when($filters['engine_to'] ?? null, fn ($q, $vol) => $q->where('engine_volume', '<=', $vol));
+    }
+
     public function similarListings(): Builder
     {
         return self::query()
@@ -47,6 +63,21 @@ class Listing extends Model
             ->where('model', $this->model)
             ->whereBetween('year', [$this->year - 2, $this->year + 2])
             ->where('id', '!=', $this->id);
+    }
+
+    public function isSavedBy(?User $user): bool
+    {
+        return $user !== null
+            && $this->savedByUsers()->whereKey($user->id)->exists();
+    }
+
+    public function addImages(array $files): void
+    {
+        foreach ($files as $image) {
+            $this->images()->create([
+                'image_path' => $image->store('listings', 'public'),
+            ]);
+        }
     }
 
     public function notifyMatchingAlerts(): void

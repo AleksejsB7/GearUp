@@ -8,7 +8,7 @@ class NotificationInboxController extends Controller
 {
     public function readAll(): RedirectResponse
     {
-        auth()->user()->unreadNotifications->markAsRead();
+        auth()->user()->markAllNotificationsAsRead();
 
         return back();
     }
