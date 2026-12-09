@@ -35,6 +35,9 @@
                     </p>
                     <p class="text-gray-700">Gads: {{ $listing->year }}</p>
                     <p class="text-gray-700">Cena: €{{ $listing->price }}</p>
+                    @if ($listing->price_drop_percent)
+                        <p class="text-sm text-green-700">Cenas kritums: -{{ $listing->price_drop_percent }}% <span class="text-gray-500 line-through">€{{ $listing->old_price }}</span></p>
+                    @endif
                     <p class="text-gray-700">Degviela: {{ $listing->fuel_type }}</p>
                     <p class="text-gray-700">Nobraukums: {{ $listing->mileage }} km</p>
 

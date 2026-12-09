@@ -96,7 +96,8 @@ class ListingController extends Controller
     {
         abort_unless($listing->user_id === auth()->id(), 403);
 
-        $listing->update($request->validate($this->listingRules()));
+        $data = $request->validate($this->listingRules());
+        $listing->updateWithPriceTracking($data);
 
         return redirect()->route('my-listings');
     }

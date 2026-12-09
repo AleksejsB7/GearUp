@@ -29,6 +29,9 @@
                     <h2 class="text-xl font-semibold">{{ $similarListing->make }} {{ $similarListing->model }}</h2>
                     <p class="mt-2 text-gray-700">Gads: {{ $similarListing->year }}</p>
                     <p class="text-gray-700">Cena: €{{ $similarListing->price }}</p>
+                    @if ($similarListing->price_drop_percent)
+                        <p class="text-sm text-green-700">Cenas kritums: -{{ $similarListing->price_drop_percent }}% <span class="text-gray-500 line-through">€{{ $similarListing->old_price }}</span></p>
+                    @endif
                     <p class="text-gray-700">Degviela: {{ $similarListing->fuel_type }}</p>
                     <p class="text-gray-700">Nobraukums: {{ $similarListing->mileage }} km</p>
 

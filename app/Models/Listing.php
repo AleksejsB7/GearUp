@@ -20,6 +20,7 @@ class Listing extends Model
         'model',
         'year',
         'price',
+        'old_price',
         'fuel_type',
         'mileage',
         'description',
@@ -34,10 +35,34 @@ class Listing extends Model
     {
         return [
             'price' => 'decimal:2',
+            'old_price' => 'decimal:2',
             'year' => 'integer',
             'mileage' => 'integer',
             'engine_volume' => 'decimal:1',
         ];
+    }
+
+    public function getPriceDropPercentAttribute(): ?int
+    {
+        if (!$this->old_price || $this->old_price <= $this->price) {
+            return null;
+        }
+
+        return (int) round((($this->old_price - $this->price) / $this->old_price) * 100);
+    }
+
+    public function updateWithPriceTracking(array $data): void
+    {
+        $oldPrice = (float) $this->price;
+        $newPrice = (float) $data['price'];
+
+        if ($newPrice < $oldPrice) {
+            $data['old_price'] = $oldPrice;
+        } elseif ($newPrice > $oldPrice) {
+            $data['old_price'] = null;
+        }
+
+        $this->update($data);
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder

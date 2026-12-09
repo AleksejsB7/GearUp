@@ -48,6 +48,12 @@
 
         <div class="mt-6 space-y-2 text-gray-700">
             <p><strong>Cena:</strong> €{{ $listing->price }}</p>
+            @if ($listing->price_drop_percent)
+                <p class="text-green-700">
+                    <strong>Cenas kritums:</strong> -{{ $listing->price_drop_percent }}%
+                    <span class="text-gray-500 line-through ml-2">€{{ $listing->old_price }}</span>
+                </p>
+            @endif
             <p><strong>Degvielas tips:</strong> {{ $listing->fuel_type }}</p>
             @if ($listing->engine_volume !== null)
                 <p><strong>Motora tilpums:</strong> {{ $listing->engine_volume }} L</p>
