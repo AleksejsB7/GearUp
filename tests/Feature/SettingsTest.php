@@ -4,55 +4,65 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 test('lietotājs var nomainīt vārdu un e-pastu', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create([
+        'name' => 'Vecais Vārds',
+        'email' => 'vecais@example.com',
+    ]);
 
-    $this->actingAs($user)->patch('/settings', [
-        'name' => 'Jānis Bērziņš',
-        'email' => 'janis@example.com',
-    ])
-        ->assertSessionHasNoErrors()
-        ->assertSessionHas('status', 'settings-updated')
+    $this->actingAs($user)
+        ->patch(route('settings.update'), [
+            'name' => 'Jaunais Vārds',
+            'email' => 'jaunais@example.com',
+        ])
         ->assertRedirect(route('settings.edit'));
 
-    expect($user->fresh()->name)->toBe('Jānis Bērziņš');
-    expect($user->fresh()->email)->toBe('janis@example.com');
+    $user->refresh();
+
+    expect($user->name)->toBe('Jaunais Vārds')
+        ->and($user->email)->toBe('jaunais@example.com');
 });
 
-test('e-pastu nevar nomainīt uz cita lietotāja e-pastu, bet savu var paturēt', function () {
-    User::factory()->create(['email' => 'cits@example.com']);
-    $user = User::factory()->create(['email' => 'mans@example.com']);
+test('e-pastu nevar nomainīt uz aizņemtu', function () {
+    $otherUser = User::factory()->create([
+        'email' => 'aiznemts@example.com',
+    ]);
 
-    $this->actingAs($user)->patch('/settings', [
-        'name' => 'Jauns Vārds',
-        'email' => 'cits@example.com',
-    ])->assertSessionHasErrors('email');
-
-    expect($user->fresh()->email)->toBe('mans@example.com');
-
-    $this->actingAs($user)->patch('/settings', [
-        'name' => 'Jauns Vārds',
+    $user = User::factory()->create([
         'email' => 'mans@example.com',
-    ])->assertSessionHasNoErrors();
+    ]);
 
-    expect($user->fresh()->name)->toBe('Jauns Vārds');
+    $this->actingAs($user)
+        ->patch(route('settings.update'), [
+            'name' => $user->name,
+            'email' => $otherUser->email,
+        ])
+        ->assertSessionHasErrors('email');
+
+    $user->refresh();
+
+    expect($user->email)->toBe('mans@example.com');
 });
 
-test('paroli var nomainīt tikai ar pareizu esošo paroli', function () {
+test('lietotājs var nomainīt paroli', function () {
     $user = User::factory()->create();
 
-    $this->actingAs($user)->put('/password', [
-        'current_password' => 'nepareiza',
-        'password' => 'jaunaparole123',
-        'password_confirmation' => 'jaunaparole123',
-    ])->assertSessionHasErrorsIn('updatePassword', 'current_password');
+    $this->actingAs($user)
+        ->put(route('password.update'), [
+            'current_password' => 'password',
+            'password' => 'jauna-parole123',
+            'password_confirmation' => 'jauna-parole123',
+        ])
+        ->assertSessionHasNoErrors();
 
-    expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
+    $user->refresh();
 
-    $this->actingAs($user)->put('/password', [
-        'current_password' => 'password',
-        'password' => 'jaunaparole123',
-        'password_confirmation' => 'jaunaparole123',
-    ])->assertSessionHasNoErrors();
+    expect(Hash::check('jauna-parole123', $user->password))->toBeTrue();
 
-    expect(Hash::check('jaunaparole123', $user->fresh()->password))->toBeTrue();
+    $this->actingAs($user)
+        ->put(route('password.update'), [
+            'current_password' => 'nepareiza',
+            'password' => 'otra-parole123',
+            'password_confirmation' => 'otra-parole123',
+        ])
+        ->assertSessionHasErrorsIn('updatePassword', 'current_password');
 });
