@@ -83,6 +83,7 @@
         <div class="mt-8 pt-4 border-t border-gray-200 text-gray-700">
             <p><strong>Pārdevējs:</strong> <a href="{{ route('profile.show', $listing->user) }}" class="text-gray-700 hover:underline">{{ $listing->user->name }}</a></p>
             <p><strong>Publicēts:</strong> {{ $listing->created_at->format('d.m.Y') }}</p>
+            <p class="mt-3 text-sm text-gray-500">Skatījumi: {{ $listing->views_count }} | Saglabāts: {{ $listing->savesCount() }}</p>
         </div>
     </div>
 </body>

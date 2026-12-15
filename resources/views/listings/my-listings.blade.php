@@ -35,7 +35,7 @@
                     <p class="mt-2 text-gray-700">
                         {{ $listing->vehicle_type === 'motocikls' ? 'Motocikls' : 'Auto' }}
                         @if ($listing->engine_volume)
-                            · {{ $listing->engine_volume }} l
+                            • {{ $listing->engine_volume }} l
                         @endif
                     </p>
                     <p class="text-gray-700">Gads: {{ $listing->year }}</p>
@@ -45,6 +45,7 @@
                     @endif
                     <p class="text-gray-700">Degviela: {{ $listing->fuel_type }}</p>
                     <p class="text-gray-700">Nobraukums: {{ $listing->mileage }} km</p>
+                    <p class="mt-2 text-sm text-gray-500">Skatījumi: {{ $listing->views_count }} | Saglabāts: {{ $listing->savesCount() }}</p>
 
                     <div class="mt-4 flex gap-3">
                         <a href="{{ route('listings.edit', $listing) }}" class="flex-1 block text-center border border-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-100">Rediģēt</a>

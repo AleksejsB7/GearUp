@@ -29,6 +29,7 @@ class Listing extends Model
         'phone',
         'vehicle_type',
         'engine_volume',
+        'views_count',
     ];
 
     protected function casts(): array
@@ -161,6 +162,20 @@ class Listing extends Model
         }
 
         return 'border-gray-200 bg-gray-50 text-gray-700';
+    }
+
+    public function registerView(?int $viewerId): void
+    {
+        if ($viewerId === $this->user_id) {
+            return;
+        }
+
+        $this->increment('views_count');
+    }
+
+    public function savesCount(): int
+    {
+        return $this->savedByUsers()->count();
     }
 
     public function isSavedBy(?User $user): bool

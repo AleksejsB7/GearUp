@@ -25,6 +25,7 @@ class ListingController extends Controller
 
     public function show(Listing $listing)
     {
+        $listing->registerView(auth()->id());
         $isSaved = $listing->isSavedBy(auth()->user());
         $hasSimilarListings = $listing->similarListings()->exists();
 
