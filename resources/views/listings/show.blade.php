@@ -37,7 +37,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     @foreach ($listing->images as $image)
                         <img src="{{ Storage::url($image->image_path) }}"
-                             alt="{{ $listing->make }} {{ $listing->model }} — {{ $loop->iteration }}"
+                             alt="{{ $listing->make }} {{ $listing->model }} – {{ $loop->iteration }}"
                              class="w-full h-56 object-cover rounded-lg border border-gray-200">
                     @endforeach
                 </div>
@@ -54,6 +54,17 @@
                     <span class="text-gray-500 line-through ml-2">€{{ $listing->old_price }}</span>
                 </p>
             @endif
+            @php($fairPrice = $listing->fairPriceEvaluation())
+            <div class="mt-3 rounded-lg border p-3 {{ $fairPrice['box_classes'] }}">
+                @if ($fairPrice['status'] === 'nav_datu')
+                    <p>Nepietiek datu cenas novērtēšanai</p>
+                @else
+                    <p><strong>Cena ir {{ $fairPrice['status'] }}</strong></p>
+                    <p>Vidējā cena: €{{ $fairPrice['average_text'] }}</p>
+                    <p>Starpība: {{ $fairPrice['diff_text'] }}</p>
+                    <p>pamatojoties uz {{ $fairPrice['count'] }} līdzīgiem sludinājumiem</p>
+                @endif
+            </div>
             <p><strong>Degvielas tips:</strong> {{ $listing->fuel_type }}</p>
             @if ($listing->engine_volume !== null)
                 <p><strong>Motora tilpums:</strong> {{ $listing->engine_volume }} L</p>

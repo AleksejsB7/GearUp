@@ -90,6 +90,79 @@ class Listing extends Model
             ->where('id', '!=', $this->id);
     }
 
+    public function fairPriceEvaluation(): array
+    {
+        $count = $this->similarListings()->count();
+
+        if ($count < 3) {
+            return [
+                'status' => 'nav_datu',
+                'average' => null,
+                'diff_percent' => null,
+                'count' => $count,
+                'average_text' => '',
+                'diff_text' => '',
+                'box_classes' => 'border-gray-200 bg-gray-50 text-gray-700',
+            ];
+        }
+
+        $average = (float) $this->similarListings()->avg('price');
+        $diffPercent = $this->priceDiffPercent($average);
+        $status = self::statusFromDiff($diffPercent);
+
+        return [
+            'status' => $status,
+            'average' => round($average, 2),
+            'diff_percent' => $diffPercent,
+            'count' => $count,
+            'average_text' => number_format(round($average, 2), 2, '.', ''),
+            'diff_text' => $this->formatDiffPercent($diffPercent),
+            'box_classes' => $this->fairPriceBoxClasses($status),
+        ];
+    }
+
+    public static function statusFromDiff(float $diff): string
+    {
+        if ($diff < -10) {
+            return 'lēta';
+        }
+
+        if ($diff > 10) {
+            return 'dārga';
+        }
+
+        return 'taisnīga';
+    }
+
+    private function priceDiffPercent(float $average): int
+    {
+        $difference = ((float) $this->price) - $average;
+
+        return (int) round(($difference / $average) * 100);
+    }
+
+    private function formatDiffPercent(int $diffPercent): string
+    {
+        if ($diffPercent > 0) {
+            return '+' . $diffPercent . '%';
+        }
+
+        return $diffPercent . '%';
+    }
+
+    private function fairPriceBoxClasses(string $status): string
+    {
+        if ($status === 'lēta') {
+            return 'border-green-200 bg-green-50 text-green-800';
+        }
+
+        if ($status === 'dārga') {
+            return 'border-red-200 bg-red-50 text-red-800';
+        }
+
+        return 'border-gray-200 bg-gray-50 text-gray-700';
+    }
+
     public function isSavedBy(?User $user): bool
     {
         return $user !== null
